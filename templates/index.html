@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>IPL 2026 · AI Final Prediction Engine | Fixed Pie Chart</title>
+
+  <!-- Google Fonts + Font Awesome + Chart.js + datalabels plugin -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0/dist/chartjs-plugin-datalabels.min.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-deep: #050814;
+      --glass-1: rgba(10, 14, 28, 0.72);
+      --glass-2: rgba(15, 20, 38, 0.82);
+      --border-glow: rgba(255, 255, 255, 0.10);
+      --gold-primary: #f7c948;
+      --gold-bright: #ffdc7a;
+      --neon-green: #00ff66;
+      --danger-red: #ff4444;
+      --text-main: #eef3ff;
+      --text-muted: #aab7d6;
+      --radius-xl: 28px;
+      --radius-md: 22px;
+      --shadow-heavy: 0 18px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 20% 10%, rgba(0, 255, 102, 0.12), transparent 40%),
+                  radial-gradient(circle at 90% 30%, rgba(247, 201, 72, 0.14), transparent 35%),
+                  linear-gradient(145deg, #02040b 0%, #050814 70%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* subtle noise overlay */
+    .noise {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 6px);
+      opacity: 0.5;
+      z-index: 1;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Hero section */
+    .hero {
+      background: linear-gradient(135deg, rgba(3,6,14,0.40), rgba(3,6,14,0.85)), 
+                  url('https://placehold.co/1600x500/0a0e1c/2a3a5a?text=IPL+2026+Stadium') center/cover no-repeat;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-glow);
+      padding: 30px 28px;
+      box-shadow: var(--shadow-heavy);
+      margin-bottom: 24px;
+      backdrop-filter: blur(2px);
+    }
+
+    .hero-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+    }
+
+    .hero-left h1 {
+      font-size: clamp(2rem, 6vw, 4rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .gold-gradient {
+      background: linear-gradient(120deg, var(--gold-bright), #fff1b5, #f7c948);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 18px 0 0;
+    }
+
+    .badge {
+      background: rgba(255,255,255,0.07);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 60px;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .hero-stats {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(16px);
+      border-radius: 28px;
+      padding: 16px 22px;
+      min-width: 260px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .hero-stats .stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+    .hero-stats .stat-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+    }
+
+    /* 2-column dashboard */
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    /* cards */
+    .card {
+      background: linear-gradient(145deg, rgba(17, 23, 44, 0.78), rgba(8, 12, 24, 0.92));
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-heavy);
+      transition: all 0.2s;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 14px;
+    }
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 18px;
+      background: rgba(247,201,72,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: var(--gold-bright);
+    }
+    .card-header h2 {
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    /* Form elements */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    select, .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 20px;
+      background: rgba(12,16,30,0.95);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    select:focus {
+      outline: none;
+      border-color: var(--neon-green);
+      box-shadow: 0 0 0 2px rgba(0,255,102,0.2);
+    }
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin: 8px 0 12px;
+    }
+    .btn-primary {
+      background: linear-gradient(105deg, #ffd56a, #e6b422);
+      color: #0a0e1c;
+      font-weight: 800;
+      border: none;
+    }
+    .btn-secondary {
+      background: rgba(0,255,102,0.12);
+      border: 1px solid rgba(0,255,102,0.35);
+      font-weight: 700;
+    }
+    .error-box {
+      background: rgba(255,68,68,0.12);
+      border-radius: 20px;
+      padding: 12px;
+      margin: 12px 0;
+      display: none;
+      font-size: 0.85rem;
+      border-left: 4px solid var(--danger-red);
+    }
+
+    /* toss & impact */
+    .toss-card {
+      background: rgba(255,255,255,0.04);
+      border-radius: 22px;
+      padding: 18px;
+      margin-top: 18px;
+    }
+    .winner-highlight {
+      font-size: 1.75rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff5cc, #ffd966);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .confidence-ring {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: conic-gradient(var(--neon-green) 0deg, rgba(255,255,255,0.08) 0deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px auto;
+      position: relative;
+    }
+    .ring-inner {
+      width: 120px;
+      height: 120px;
+      background: #070c18;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .ring-inner span:first-child {
+      font-size: 2rem;
+    }
+
+    .impact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .impact-card {
+      background: rgba(0,0,0,0.35);
+      border-radius: 20px;
+      padding: 12px;
+    }
+    .bar-bg {
+      background: rgba(255,255,255,0.12);
+      border-radius: 40px;
+      height: 8px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ffcc44, #ffb347);
+      border-radius: 40px;
+      transition: width 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+
+    /* Fix for pie chart: no movement, no drag, no animation loop */
+    .pie-chart-fixed {
+      width: 100%;
+      min-height: 320px;
+      position: relative;
+    }
+    canvas#winnerChartCanvas {
+      max-height: 280px;
+      width: 100% !important;
+      cursor: default;
+      pointer-events: none;    /* 🛑 PREVENTS ANY HOVER/DRAG/INTERACTION */
+    }
+
+    /* metrics progress */
+    .metric-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .metric-item {
+      background: rgba(255,255,255,0.03);
+      border-radius: 18px;
+      padding: 12px;
+    }
+    .metric-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      background: rgba(255,255,255,0.08);
+      border-radius: 40px;
+      height: 8px;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 8px;
+      border-radius: 40px;
+      background: linear-gradient(90deg, var(--neon-green), #6dff9b);
+      transition: width 0.55s ease;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 20px 0 12px;
+    }
+    .summary-card {
+      background: rgba(0,0,0,0.35);
+      border-radius: 20px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .footer {
+      margin-top: 32px;
+      background: rgba(10,14,28,0.6);
+      border-radius: 32px;
+      padding: 20px;
+      text-align: center;
+      border: 1px solid var(--border-glow);
+    }
+
+    @media (max-width: 980px) {
+      .dashboard { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: 1fr 1fr; }
+      .hero-grid { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      .impact-grid { grid-template-columns: 1fr; }
+    }
+    button:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+    .loader {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(0,0,0,0.3);
+      border-top-color: #000;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="container">
+  <!-- Hero section -->
+  <div class="hero">
+    <div class="hero-grid">
+      <div class="hero-left">
+        <h1><span class="gold-gradient">IPL 2026</span><br>AI Final Prediction Engine</h1>
+        <div class="badge-group">
+          <div class="badge"><i class="fa-solid fa-microchip"></i> Neural Core</div>
+          <div class="badge"><i class="fa-solid fa-chart-simple"></i> Fixed Probability Chart</div>
+          <div class="badge"><i class="fa-solid fa-trophy"></i> Final Match</div>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-label">MARQUEE MATCH</div>
+        <div class="stat-value">RCB 🆚 GT</div>
+        <div style="font-size:0.8rem; margin-top: 8px;">Toss → Target → Champion · Zero Drag Chart</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard">
+    <!-- LEFT PANEL: config + toss + innings -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon"><i class="fa-solid fa-sliders-h"></i></div>
+        <h2>Match Configurator</h2>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label><i class="fa-regular fa-flag"></i> Team 1</label>
+          <select id="team1">
+            <option value="RCB">RCB - Royal Challengers</option><option value="GT" selected>GT - Gujarat Titans</option>
+            <option value="MI">MI - Mumbai Indians</option><option value="CSK">CSK - Super Kings</option>
+            <option value="KKR">KKR - Knight Riders</option><option value="SRH">SRH - Sunrisers</option>
+            <option value="RR">RR - Royals</option><option value="PBKS">PBKS - Kings</option>
+            <option value="DC">DC - Capitals</option><option value="LSG">LSG - Super Giants</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label><i class="fa-regular fa-flag"></i> Team 2</label>
+          <select id="team2">
+            <option value="RCB" selected>RCB - Royal Challengers</option><option value="GT">GT - Titans</option>
+            <option value="MI">MI</option><option value="CSK">CSK</option><option value="KKR">KKR</option>
+            <option value="SRH">SRH</option><option value="RR">RR</option><option value="PBKS">PBKS</option>
+            <option value="DC">DC</option><option value="LSG">LSG</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label><i class="fa-solid fa-location-dot"></i> Venue</label>
+        <select id="venue">
+          <option value="Ahmedabad">Ahmedabad (Narendra Modi Stadium)</option>
+          <option value="Bangalore">Bangalore (Chinnaswamy)</option><option value="Mumbai">Mumbai (Wankhede)</option>
+          <option value="Chennai">Chennai (Chepauk)</option><option value="Kolkata">Kolkata (Eden Gardens)</option>
+        </select>
+      </div>
+      <div class="btn-group">
+        <button id="predictBtn" class="btn btn-primary"><i class="fa-solid fa-brain"></i> Predict Final</button>
+        <button id="resetBtn" class="btn btn-secondary"><i class="fa-solid fa-undo-alt"></i> Reset</button>
+      </div>
+      <div id="errorBox" class="error-box"></div>
+
+      <!-- Toss prediction block -->
+      <div class="toss-card">
+        <div style="display: flex; gap: 12px; align-items: center;"><i class="fa-solid fa-coins"></i><strong>AI TOSS PREDICTION</strong></div>
+        <div id="tossWinnerText" class="winner-highlight" style="margin-top: 10px;">---</div>
+        <div id="tossDecisionText">Decision: --</div>
+        <div id="tossReasonText" style="font-size:0.85rem; margin: 6px 0;">Analysis ready after prediction</div>
+        <div class="confidence-ring" id="confidenceRing">
+          <div class="ring-inner"><span id="tossConfidenceValue">0%</span><span style="font-size:0.7rem;">Confidence</span></div>
+        </div>
+      </div>
+
+      <!-- Decision impact -->
+      <div style="margin-top: 16px;">
+        <div class="impact-grid">
+          <div class="impact-card"><span>🏏 Field first win %</span><div id="fieldingProbValue" style="font-weight:800; font-size:1.3rem;">--%</div><div class="bar-bg"><div id="fieldingBar" class="bar-fill"></div></div></div>
+          <div class="impact-card"><span>⚡ Bat first win %</span><div id="battingProbValue" style="font-weight:800; font-size:1.3rem;">--%</div><div class="bar-bg"><div id="battingBar" class="bar-fill"></div></div></div>
+        </div>
+      </div>
+
+      <!-- innings projection -->
+      <div style="margin-top: 12px;">
+        <div><i class="fa-solid fa-chart-line"></i> <strong>First Innings Projection</strong></div>
+        <div class="impact-grid" style="margin-top: 8px;">
+          <div><span>Predicted Target</span><div id="targetValue" style="font-size:1.5rem; font-weight:800;">--</div><div id="targetRangeValue" style="font-size:0.7rem;">Range: -- - --</div></div>
+          <div><span>Breakdown</span><div id="powerplayValue" style="font-size:0.9rem;">PP: --</div><div id="over10Value">10 ov: --</div><div id="wicketsValue">Wkts: --</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: Champion + FIXED PIE CHART (NO MOVEMENT) -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon"><i class="fa-solid fa-trophy"></i></div>
+        <h2>Championship Predictor</h2>
+      </div>
+      <div class="impact-grid">
+        <div class="impact-card"><span>🏆 Winner</span><div id="winnerValue" style="font-size:1.8rem; font-weight:800;">--</div><div id="winnerProbValue">Prob: --%</div></div>
+        <div class="impact-card"><span>🥈 Runner-up</span><div id="loserValue" style="font-size:1.8rem; font-weight:800;">--</div><div id="loserProbValue">Prob: --%</div></div>
+      </div>
+
+      <!-- FIXED PIE CHART SECTION - NO INTERACTION, NO MOVEMENT -->
+      <div style="margin: 18px 0 8px;">
+        <div style="display: flex; gap: 8px; align-items: center;"><i class="fa-solid fa-chart-pie"></i><strong>Win Probability (Fixed) – Immovable Chart</strong></div>
+        <div class="pie-chart-fixed">
+          <canvas id="winnerChartCanvas" width="400" height="280" style="display: block; width:100%; max-width:400px; margin:0 auto; pointer-events: none;"></canvas>
+          <div class="legend-row" style="text-align:center; margin-top: 6px; display: flex; justify-content: center; gap: 24px;">
+            <span><span style="background:#00ff66; display:inline-block; width:12px; height:12px; border-radius:50%;"></span> Winner</span>
+            <span><span style="background:#ff4444; display:inline-block; width:12px; height:12px; border-radius:50%;"></span> Loser</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Analysis metrics -->
+      <div class="metric-list">
+        <div class="metric-item"><div class="metric-label"><span>Batting Strength</span><span id="battingStrengthText">--%</span></div><div class="progress-track"><div id="battingStrengthBar" class="progress-fill"></div></div></div>
+        <div class="metric-item"><div class="metric-label"><span>Bowling Strength</span><span id="bowlingStrengthText">--%</span></div><div class="progress-track"><div id="bowlingStrengthBar" class="progress-fill"></div></div></div>
+        <div class="metric-item"><div class="metric-label"><span>Recent Form</span><span id="recentFormText">--%</span></div><div class="progress-track"><div id="recentFormBar" class="progress-fill"></div></div></div>
+        <div class="metric-item"><div class="metric-label"><span>Head-to-Head</span><span id="h2hText">--%</span></div><div class="progress-track"><div id="h2hBar" class="progress-fill"></div></div></div>
+        <div class="metric-item"><div class="metric-label"><span>Venue Performance</span><span id="venuePerfText">--%</span></div><div class="progress-track"><div id="venuePerfBar" class="progress-fill"></div></div></div>
+      </div>
+
+      <!-- Summary section -->
+      <div class="summary-grid" style="margin-top:20px">
+        <div class="summary-card"><span class="muted">Toss Winner</span><div id="summaryTossWinner">--</div></div>
+        <div class="summary-card"><span class="muted">Decision</span><div id="summaryDecision">--</div></div>
+        <div class="summary-card"><span class="muted">Expected Score</span><div id="summaryScore">--</div></div>
+        <div class="summary-card"><span class="muted">Winner</span><div id="summaryWinner">--</div></div>
+      </div>
+      <div id="summaryText" style="background:rgba(0,255,102,0.05); border-radius:18px; padding:12px; font-size:0.85rem; margin-top:8px;">⚡ AI summary will appear after prediction</div>
+    </div>
+  </div>
+  <footer class="footer">
+    <div><i class="fa-solid fa-microchip"></i> IPL 2026 AI Final Engine · Suthir Analytics · Pie chart fixed (no movement/drag)</div>
+    <div style="font-size:0.75rem; margin-top: 8px;">Machine learning predictions · Real-time toss + probability · Static canvas interaction disabled</div>
+  </footer>
+</div>
+
+<script>
+  // DOM elements
+  const team1Sel = document.getElementById('team1'), team2Sel = document.getElementById('team2'), venueSel = document.getElementById('venue');
+  const predictBtn = document.getElementById('predictBtn'), resetBtn = document.getElementById('resetBtn'), errorBox = document.getElementById('errorBox');
+  const tossWinnerSpan = document.getElementById('tossWinnerText'), tossDecisionSpan = document.getElementById('tossDecisionText'), tossReason = document.getElementById('tossReasonText');
+  const tossConfidenceSpan = document.getElementById('tossConfidenceValue'), confidenceRingDiv = document.getElementById('confidenceRing');
+  const fieldingProbSpan = document.getElementById('fieldingProbValue'), battingProbSpan = document.getElementById('battingProbValue');
+  const fieldingBar = document.getElementById('fieldingBar'), battingBar = document.getElementById('battingBar');
+  const targetValSpan = document.getElementById('targetValue'), targetRangeSpan = document.getElementById('targetRangeValue');
+  const powerplaySpan = document.getElementById('powerplayValue'), over10Span = document.getElementById('over10Value'), wicketsSpan = document.getElementById('wicketsValue');
+  const winnerSpan = document.getElementById('winnerValue'), winnerProbSpan = document.getElementById('winnerProbValue');
+  const loserSpan = document.getElementById('loserValue'), loserProbSpan = document.getElementById('loserProbValue');
+  const battingStrengthSpan = document.getElementById('battingStrengthText'), bowlingStrengthSpan = document.getElementById('bowlingStrengthText');
+  const recentFormSpan = document.getElementById('recentFormText'), h2hSpan = document.getElementById('h2hText'), venuePerfSpan = document.getElementById('venuePerfText');
+  const battingBarFill = document.getElementById('battingStrengthBar'), bowlingBarFill = document.getElementById('bowlingStrengthBar');
+  const recentBarFill = document.getElementById('recentFormBar'), h2hBarFill = document.getElementById('h2hBar'), venueBarFill = document.getElementById('venuePerfBar');
+  const summaryToss = document.getElementById('summaryTossWinner'), summaryDecision = document.getElementById('summaryDecision');
+  const summaryScore = document.getElementById('summaryScore'), summaryWinner = document.getElementById('summaryWinner'), summaryTextBlock = document.getElementById('summaryText');
+
+  let globalChart = null;
+
+  function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
+  function setBarWidth(barElem, percent) { if(barElem) barElem.style.width = clamp(percent,0,100)+'%'; }
+  function showError(msg) { errorBox.style.display = 'block'; errorBox.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> ${msg}`; }
+  function hideError() { errorBox.style.display = 'none'; errorBox.innerHTML = ''; }
+
+  function updateRing(percent) {
+    let deg = clamp(percent,0,100)*3.6;
+    confidenceRingDiv.style.background = `conic-gradient(#00ff66 0deg ${deg}deg, rgba(255,255,255,0.08) ${deg}deg 360deg)`;
+    tossConfidenceSpan.innerText = `${Math.round(percent)}%`;
+  }
+
+  // create FIXED pie chart — NO interaction, pointer-events none, no tooltips, no animation loops
+  function renderFixedChart(winnerName, loserName, winProb, loseProb) {
+    const ctx = document.getElementById('winnerChartCanvas').getContext('2d');
+    if (globalChart) globalChart.destroy();
+    // ensure plugin datalabels registered but we disable tooltips & events
+    globalChart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: [winnerName, loserName],
+        datasets: [{
+          data: [winProb, loseProb],
+          backgroundColor: ['#00ff66', '#ff4444'],
+          borderWidth: 0,
+          cutout: '65%',
+          borderRadius: 8,
+          hoverOffset: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        events: [],           // 🔥 CRITICAL: disables ALL hover/click/mousemove events
+        plugins: {
+          tooltip: { enabled: false },  // completely remove tooltip
+          legend: { display: false },    // we use custom legend outside canvas
+          datalabels: {
+            color: '#ffffff',
+            font: { weight: 'bold', size: 14 },
+            formatter: (value) => `${value.toFixed(1)}%`,
+            anchor: 'center',
+            align: 'center',
+            offset: 0
+          }
+        },
+        animation: {
+          duration: 800,
+          easing: 'easeOutQuart'
+        },
+        elements: { arc: { hoverOffset: 0 } }   // no hover offset
+      },
+      plugins: [ChartDataLabels]
+    });
+    // ensure canvas pointer events none (inline style also added)
+    const canvasElem = document.getElementById('winnerChartCanvas');
+    canvasElem.style.pointerEvents = 'none';
+    canvasElem.style.cursor = 'default';
+  }
+
+  function resetUI() {
+    tossWinnerSpan.innerText = '---'; tossDecisionSpan.innerText = 'Decision: --'; tossReason.innerText = 'Press "Predict Final" for AI analysis.';
+    updateRing(0);
+    fieldingProbSpan.innerText = '--%'; battingProbSpan.innerText = '--%'; setBarWidth(fieldingBar,0); setBarWidth(battingBar,0);
+    targetValSpan.innerText = '--'; targetRangeSpan.innerText = 'Range: -- to --'; powerplaySpan.innerText = 'PP: --'; over10Span.innerText = '10 ov: --'; wicketsSpan.innerText = 'Wkts: --';
+    winnerSpan.innerText = '--'; winnerProbSpan.innerText = 'Prob: --%'; loserSpan.innerText = '--'; loserProbSpan.innerText = 'Prob: --%';
+    battingStrengthSpan.innerText = '--%'; bowlingStrengthSpan.innerText = '--%'; recentFormSpan.innerText = '--%'; h2hSpan.innerText = '--%'; venuePerfSpan.innerText = '--%';
+    setBarWidth(battingBarFill,0); setBarWidth(bowlingBarFill,0); setBarWidth(recentBarFill,0); setBarWidth(h2hBarFill,0); setBarWidth(venueBarFill,0);
+    summaryToss.innerText = '--'; summaryDecision.innerText = '--'; summaryScore.innerText = '--'; summaryWinner.innerText = '--';
+    summaryTextBlock.innerText = '⚡ Ready for final prediction.';
+    if(globalChart) { globalChart.destroy(); globalChart = null; }
+    const canvasCtx = document.getElementById('winnerChartCanvas');
+    if(canvasCtx) { const ctx = canvasCtx.getContext('2d'); ctx.clearRect(0,0,canvasCtx.width,canvasCtx.height); }
+    hideError();
+  }
+
+  function validate() { if(team1Sel.value === team2Sel.value) { showError('Both teams cannot be identical.'); return false; } hideError(); return true; }
+
+  async function runPrediction() {
+    if(!validate()) return;
+    predictBtn.disabled = true; predictBtn.innerHTML = '<span class="loader"></span> AI computing...';
+    try {
+      const params = new URLSearchParams();
+      params.append('team1', team1Sel.value);
+      params.append('team2', team2Sel.value);
+      params.append('venue', venueSel.value);
+      const response = await fetch('/final_prediction', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: params });
+      if(!response.ok) throw new Error(`Server error ${response.status}`);
+      const data = await response.json();
+
+      tossWinnerSpan.innerText = `${data.toss_winner || '?'} wins toss`;
+      tossDecisionSpan.innerText = `Decision: ${(data.toss_decision || 'bat').toUpperCase()} first`;
+      tossReason.innerText = data.analysis || 'AI neural simulation complete.';
+      updateRing(Number(data.toss_confidence) || 68);
+
+      fieldingProbSpan.innerText = `${Number(data.fielding_win_probability).toFixed(1)}%`;
+      battingProbSpan.innerText = `${Number(data.batting_win_probability).toFixed(1)}%`;
+      setBarWidth(fieldingBar, Number(data.fielding_win_probability)); setBarWidth(battingBar, Number(data.batting_win_probability));
+
+      targetValSpan.innerText = data.predicted_target ?? '--';
+      targetRangeSpan.innerText = `Range: ${data.target_range_low ?? '--'} - ${data.target_range_high ?? '--'}`;
+      powerplaySpan.innerText = `PP: ${data.powerplay_score ?? '--'}`; over10Span.innerText = `10 ov: ${data.score_10_overs ?? '--'}`; wicketsSpan.innerText = `Wkts: ${data.wickets ?? '--'}`;
+
+      winnerSpan.innerText = data.winner ?? '--'; winnerProbSpan.innerText = `Prob: ${Number(data.winner_probability).toFixed(1)}%`;
+      loserSpan.innerText = data.loser ?? '--'; loserProbSpan.innerText = `Prob: ${Number(data.loser_probability).toFixed(1)}%`;
+
+      battingStrengthSpan.innerText = `${Number(data.batting_strength).toFixed(1)}%`; bowlingStrengthSpan.innerText = `${Number(data.bowling_strength).toFixed(1)}%`;
+      recentFormSpan.innerText = `${Number(data.recent_form).toFixed(1)}%`; h2hSpan.innerText = `${Number(data.head_to_head).toFixed(1)}%`; venuePerfSpan.innerText = `${Number(data.venue_performance).toFixed(1)}%`;
+      setBarWidth(battingBarFill, Number(data.batting_strength)); setBarWidth(bowlingBarFill, Number(data.bowling_strength));
+      setBarWidth(recentBarFill, Number(data.recent_form)); setBarWidth(h2hBarFill, Number(data.head_to_head)); setBarWidth(venueBarFill, Number(data.venue_performance));
+
+      summaryToss.innerText = data.toss_winner ?? '--'; summaryDecision.innerText = (data.toss_decision || '--').toUpperCase();
+      summaryScore.innerText = `${data.predicted_target ?? '--'} runs`; summaryWinner.innerText = data.winner ?? '--';
+      summaryTextBlock.innerText = `🎯 Toss: ${data.toss_winner} elected to ${data.toss_decision}. Target ${data.predicted_target}. Winner: ${data.winner} (${Number(data.winner_probability).toFixed(1)}% probability).`;
+
+      // FIXED PIE CHART : no movement, no hover
+      renderFixedChart(data.winner || 'Winner', data.loser || 'Loser', Number(data.winner_probability), Number(data.loser_probability));
+    } catch(err) {
+      console.error(err);
+      showError(`Prediction error: ${err.message}`);
+    } finally {
+      predictBtn.disabled = false; predictBtn.innerHTML = '<i class="fa-solid fa-brain"></i> Predict Final';
+    }
+  }
+
+  // event listeners
+  predictBtn.addEventListener('click', runPrediction);
+  resetBtn.addEventListener('click', () => {
+    team1Sel.value = 'RCB'; team2Sel.value = 'GT'; venueSel.value = 'Ahmedabad';
+    resetUI();
+    validate();
+  });
+  team1Sel.addEventListener('change', () => { if(team1Sel.value === team2Sel.value) team2Sel.value = team1Sel.value === 'RCB' ? 'GT' : 'RCB'; resetUI(); });
+  team2Sel.addEventListener('change', () => { if(team1Sel.value === team2Sel.value) team1Sel.value = team2Sel.value === 'RCB' ? 'GT' : 'RCB'; resetUI(); });
+  venueSel.addEventListener('change', resetUI);
+  resetUI();
+</script>
+</body>
+</html>
